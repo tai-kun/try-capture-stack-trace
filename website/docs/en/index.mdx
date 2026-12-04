@@ -1,0 +1,25 @@
+---
+title: "try-capture-stack-trace"
+description: "Safely call Error.captureStackTrace() when available."
+---
+
+`try-capture-stack-trace` is a lightweight utility that safely invokes `Error.captureStackTrace()` only when the runtime supports it.
+
+## Installation
+
+```sh
+pnpm add try-capture-stack-trace
+```
+
+## Usage
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+class CustomError extends Error {
+  constructor(message: string) {
+    super(message);
+    tryCaptureStackTrace(this, CustomError);
+  }
+}
+```

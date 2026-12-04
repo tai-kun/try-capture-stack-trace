@@ -1,0 +1,45 @@
+---
+title: Getting Started
+description: "Learn how to install and start using try-capture-stack-trace."
+---
+
+`try-capture-stack-trace` is a lightweight utility that safely calls `Error.captureStackTrace()` only when the current runtime supports it. On V8-based runtimes (such as Node.js and Chromium), it captures a stack trace; on runtimes where `Error.captureStackTrace` is unavailable, it safely does nothing without throwing.
+
+## Requirements
+
+- Node.js 22.0.0 or later, or any modern browser supporting ES2020
+- ESM (`type: "module"`) environment
+
+## Installation
+
+```sh
+pnpm add try-capture-stack-trace
+```
+
+Using npm or Yarn:
+
+```sh
+npm install try-capture-stack-trace
+```
+
+```sh
+yarn add try-capture-stack-trace
+```
+
+## Basic Usage
+
+Import `tryCaptureStackTrace` and pass the target object that should receive the `stack` property. Passing a function or constructor as the second argument omits that function and any frames above it from the captured stack trace.
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+class CustomError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CustomError";
+    tryCaptureStackTrace(this, CustomError);
+  }
+}
+
+throw new CustomError("Operation failed.");
+```

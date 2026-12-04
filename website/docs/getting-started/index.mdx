@@ -1,0 +1,45 @@
+---
+title: はじめに
+description: "try-capture-stack-trace のインストール手順と基本的な使い方を説明します。"
+---
+
+`try-capture-stack-trace` は、`Error.captureStackTrace()` が定義されているランタイムでのみ安全に呼び出す軽量ユーティリティーです。V8 系エンジン（Node.js・Chromium など）ではスタックトレースをキャプチャーし、未対応のランタイムではエラーを投げずに何もしません。
+
+## 動作要件
+
+- Node.js 22.0.0 以上、または ES2020 に対応したモダンブラウザー
+- ESM（`type: "module"`）環境
+
+## インストール
+
+```sh
+pnpm add try-capture-stack-trace
+```
+
+npm や Yarn を使用する場合:
+
+```sh
+npm install try-capture-stack-trace
+```
+
+```sh
+yarn add try-capture-stack-trace
+```
+
+## 基本的な使い方
+
+`tryCaptureStackTrace` をインポートし、スタックトレースを付与したいオブジェクトを渡します。第 2 引数に関数やコンストラクターを指定すると、その関数以降のフレームがスタックトレースから除外されます。
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+class CustomError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CustomError";
+    tryCaptureStackTrace(this, CustomError);
+  }
+}
+
+throw new CustomError("処理に失敗しました。");
+```

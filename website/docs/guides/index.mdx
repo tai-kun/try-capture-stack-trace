@@ -1,0 +1,66 @@
+---
+title: ガイド
+description: "try-capture-stack-trace の API 仕様、カスタムエラーやファクトリー関数での活用方法、クロスランタイムでの挙動を解説します。"
+---
+
+## API リファレンス
+
+```ts
+function tryCaptureStackTrace(
+  targetObject: object,
+  constructorOpt?: Function,
+): void;
+```
+
+- `targetObject`: `stack` プロパティーを付与する対象のオブジェクトです。
+- `constructorOpt`（省略可能）: スタックトレースから除外する関数またはコンストラクターの参照です。省略した場合は呼び出し元のフレームがそのまま記録されます。
+
+## クロスランタイムでの挙動
+
+`Error.captureStackTrace()` は V8 固有の拡張として広く使われていますが、すべての JavaScript ランタイムで提供されているわけではありません。
+
+`tryCaptureStackTrace()` は内部で `typeof Error.captureStackTrace === "function"` を確認してから呼び出すため、未定義の環境（一部のブラウザーなど）でも例外を発生させず安全に動作します。サーバーとブラウザーの両方で動くライブラリーでも、環境分岐を毎回書かずに利用できます。
+
+## 活用例
+
+### カスタムエラークラスのコンストラクターを除外する
+
+カスタムエラーのコンストラクター自身を第 2 引数に渡すことで、スタックトレースの先頭がエラー生成箇所（呼び出し元）から始まるようになり、原因調査がしやすくなります。
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+class ValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ValidationError";
+    tryCaptureStackTrace(this, ValidationError);
+  }
+}
+```
+
+### ヘルパー関数やファクトリー関数を除外する
+
+エラーを生成して投げるヘルパー関数を第 2 引数に渡すと、ヘルパー内部のフレームを隠して呼び出し元を明示できます。
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+function fail(message: string): never {
+  const error = new Error(message);
+  tryCaptureStackTrace(error, fail);
+  throw error;
+}
+```
+
+### 任意のオブジェクトへスタックトレースを付与する
+
+`Error` インスタンス以外のプレーンオブジェクトにもスタックトレースを付与できます。デバッグログや診断情報の収集に利用できます。
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+const trace: { stack?: string } = {};
+tryCaptureStackTrace(trace);
+console.log(trace.stack);
+```
