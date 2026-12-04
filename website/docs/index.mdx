@@ -1,0 +1,25 @@
+---
+title: "try-capture-stack-trace"
+description: "Error.captureStackTrace() が利用可能な環境でのみ安全にスタックトレースを取得します。"
+---
+
+`try-capture-stack-trace` は、`Error.captureStackTrace()` が定義されている環境でのみ安全に呼び出す軽量ユーティリティーです。
+
+## インストール
+
+```sh
+pnpm add try-capture-stack-trace
+```
+
+## 使い方
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+class CustomError extends Error {
+  constructor(message: string) {
+    super(message);
+    tryCaptureStackTrace(this, CustomError);
+  }
+}
+```

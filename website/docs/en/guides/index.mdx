@@ -1,0 +1,66 @@
+---
+title: Guides
+description: "API reference, cross-runtime behavior, and practical patterns for using try-capture-stack-trace with custom errors and helper functions."
+---
+
+## API Reference
+
+```ts
+function tryCaptureStackTrace(
+  targetObject: object,
+  constructorOpt?: Function,
+): void;
+```
+
+- `targetObject`: The object to which the `stack` property will be added.
+- `constructorOpt` (optional): A function or constructor reference whose frame and all frames above it are excluded from the stack trace. When omitted, all frames up to the call site are captured.
+
+## Cross-Runtime Behavior
+
+`Error.captureStackTrace()` is widely available on V8-based runtimes, but it is not supported in every JavaScript environment.
+
+`tryCaptureStackTrace()` checks `typeof Error.captureStackTrace === "function"` before invoking it, so it never throws in runtimes where the API is missing. This makes it safe to use in isomorphic libraries shared across servers and browsers without repeating feature checks.
+
+## Common Patterns
+
+### Excluding a Custom Error Constructor
+
+Pass your custom error class as the second argument so the stack trace starts directly at the call site where the error was created.
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+class ValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ValidationError";
+    tryCaptureStackTrace(this, ValidationError);
+  }
+}
+```
+
+### Excluding a Helper or Factory Function
+
+Pass an error-throwing helper function as `constructorOpt` to hide internal helper frames and highlight the caller.
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+function fail(message: string): never {
+  const error = new Error(message);
+  tryCaptureStackTrace(error, fail);
+  throw error;
+}
+```
+
+### Capturing a Stack Trace on Plain Objects
+
+You can also attach a `stack` property to plain objects for diagnostics or debugging logs.
+
+```ts
+import { tryCaptureStackTrace } from "try-capture-stack-trace";
+
+const trace: { stack?: string } = {};
+tryCaptureStackTrace(trace);
+console.log(trace.stack);
+```
