@@ -7,7 +7,6 @@
  * @param constructorOpt スタックトレースから除外する関数の参照です。
  */
 export default function tryCaptureStackTrace(
-  // oxlint-disable-next-line quality/no-object-parameters -- Error.captureStackTrace() の第 1 引数型に合わせます。
   targetObject: object,
   // oxlint-disable-next-line typescript/no-unsafe-function-type -- Error.captureStackTrace() の第 2 引数型に合わせます。
   constructorOpt?: Function,
