@@ -1,6 +1,6 @@
 {
   "name": "try-capture-stack-trace",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Safely call Error.captureStackTrace() when available.",
   "homepage": "https://tai-kun.github.io/try-capture-stack-trace/",
   "license": "MIT",
