@@ -1,5 +1,17 @@
 # Changelog
 
+## try-capture-stack-trace@0.1.1
+
+### ドキュメント
+
+- try-capture-stack-trace のスキルを追加 (#4) ([fffb0db](https://github.com/tai-kun/try-capture-stack-trace/commit/fffb0db8b6c0fd78137dc8b8fda74bf11855db6e))
+
+### その他
+
+- 依存関係とツール・スキルを更新 (#3) ([77b7856](https://github.com/tai-kun/try-capture-stack-trace/commit/77b7856161ec8b15c3326af773648abb41863309))
+
+**Full Changelog**: https://github.com/tai-kun/try-capture-stack-trace/compare/try-capture-stack-trace@0.1.0...try-capture-stack-trace@0.1.1
+
 ## try-capture-stack-trace@0.1.0
 
 ### バグ修正
